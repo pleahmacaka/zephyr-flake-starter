@@ -41,11 +41,11 @@ jobs:
           mv _build_sphinx/html/* deploy
 
       - name: Setup pages
-        if: github.event_name != 'pull_request' && matrix.doxygen-version == '1.14.0'
+        if: github.event_name != 'pull_request' && github.event.repository.has_pages && matrix.doxygen-version == '1.14.0'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Upload pages artifact
-        if: github.event_name != 'pull_request' && matrix.doxygen-version == '1.14.0'
+        if: github.event_name != 'pull_request' && github.event.repository.has_pages && matrix.doxygen-version == '1.14.0'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: doc/deploy
@@ -61,7 +61,7 @@ jobs:
     name: Deploy
     runs-on: ubuntu-22.04
     needs: build
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event.repository.has_pages
     permissions:
       pages: write
       id-token: write
