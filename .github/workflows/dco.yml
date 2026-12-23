@@ -28,5 +28,20 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
+      # Commits pulled from upstream were already checked there. The action takes
+      # a single range, so join the base branch and upstream in a temporary
+      # commit to leave out both.
+      - name: Exclude upstream commits
+        id: range
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --quiet https://github.com/zephyrproject-rtos/example-application main
+          base=$(git -c user.name=ci -c user.email=ci@localhost commit-tree \
+            -p "origin/${BASE_REF}" -p FETCH_HEAD -m "DCO base" "HEAD^{tree}")
+          echo "commit-range=${base}..HEAD" >> "$GITHUB_OUTPUT"
+
       - name: Check commit sign-off
         uses: zephyrproject-rtos/action-dco@e3485a11e085fdc05fa4320e9cc3a86ccd665d89 # v1.0.0
+        with:
+          commit-range: ${{ steps.range.outputs.commit-range }}
